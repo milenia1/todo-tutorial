@@ -135,6 +135,41 @@ describe("TodoList 검증 체크리스트", () => {
   });
 });
 
+describe("Todo 편집", () => {
+  it("더블클릭 후 텍스트를 바꿔 Enter를 누르면 목록에 반영된다", async () => {
+    const user = userEvent.setup();
+    render(<TodoList />);
+    await addTodo(user, "장보기");
+    await screen.findByText("장보기");
+
+    await user.dblClick(screen.getByText("장보기"));
+    const input = screen.getByRole("textbox", { name: "할 일 편집" });
+    await user.clear(input);
+    await user.type(input, "장보기 완료{Enter}");
+
+    expect(screen.queryByText("장보기")).not.toBeInTheDocument();
+    expect(screen.getByText("장보기 완료")).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+  });
+
+  it("편집 중 텍스트를 모두 지우고 커밋하면 항목이 삭제된다", async () => {
+    const user = userEvent.setup();
+    render(<TodoList />);
+    await addTodo(user, "장보기");
+    await screen.findByText("장보기");
+
+    await user.dblClick(screen.getByText("장보기"));
+    const input = screen.getByRole("textbox", { name: "할 일 편집" });
+    await user.clear(input);
+    fireEvent.blur(input);
+
+    expect(screen.queryByText("장보기")).not.toBeInTheDocument();
+    expect(
+      await screen.findByText(/아직 할 일이 없습니다/)
+    ).toBeInTheDocument();
+  });
+});
+
 describe("Todo 필터링", () => {
   it("'전체' 필터 선택 → 5개 모두 표시", async () => {
     const user = userEvent.setup();

@@ -191,3 +191,81 @@ describe("TodoItem 편집 - IME 조합 중 Enter", () => {
     expect(onEdit).toHaveBeenCalledExactlyOnceWith("1", "수정완료");
   });
 });
+
+describe("TodoItem 편집 - Escape 취소 / blur 커밋", () => {
+  it("Escape를 누르면 편집을 취소하고 원래 텍스트로 되돌린다", async () => {
+    const user = userEvent.setup();
+    const onEdit = vi.fn();
+    render(
+      <TodoItem
+        todo={makeTodo()}
+        onToggle={vi.fn()}
+        onDelete={vi.fn()}
+        onEdit={onEdit}
+      />
+    );
+
+    await user.dblClick(screen.getByText("테스트 할 일"));
+    const input = screen.getByRole("textbox", { name: "할 일 편집" });
+    fireEvent.change(input, { target: { value: "취소될 내용" } });
+
+    fireEvent.keyDown(input, { key: "Escape" });
+
+    expect(onEdit).not.toHaveBeenCalled();
+    // 편집 모드가 종료되고 원래 텍스트가 그대로 표시되어야 한다
+    expect(
+      screen.queryByRole("textbox", { name: "할 일 편집" })
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("테스트 할 일")).toBeInTheDocument();
+  });
+
+  it("Escape로 취소한 뒤 다시 편집을 시작하면 draft가 원본 텍스트로 초기화되어 있다", async () => {
+    const user = userEvent.setup();
+    render(
+      <TodoItem
+        todo={makeTodo()}
+        onToggle={vi.fn()}
+        onDelete={vi.fn()}
+        onEdit={vi.fn()}
+      />
+    );
+
+    await user.dblClick(screen.getByText("테스트 할 일"));
+    fireEvent.change(screen.getByRole("textbox", { name: "할 일 편집" }), {
+      target: { value: "취소될 내용" },
+    });
+    fireEvent.keyDown(screen.getByRole("textbox", { name: "할 일 편집" }), {
+      key: "Escape",
+    });
+
+    await user.dblClick(screen.getByText("테스트 할 일"));
+
+    expect(screen.getByRole("textbox", { name: "할 일 편집" })).toHaveValue(
+      "테스트 할 일"
+    );
+  });
+
+  it("입력창에서 포커스가 벗어나면(blur) 변경된 텍스트로 커밋한다", async () => {
+    const user = userEvent.setup();
+    const onEdit = vi.fn();
+    render(
+      <TodoItem
+        todo={makeTodo()}
+        onToggle={vi.fn()}
+        onDelete={vi.fn()}
+        onEdit={onEdit}
+      />
+    );
+
+    await user.dblClick(screen.getByText("테스트 할 일"));
+    const input = screen.getByRole("textbox", { name: "할 일 편집" });
+    fireEvent.change(input, { target: { value: "blur로 커밋" } });
+
+    fireEvent.blur(input);
+
+    expect(onEdit).toHaveBeenCalledExactlyOnceWith("1", "blur로 커밋");
+    expect(
+      screen.queryByRole("textbox", { name: "할 일 편집" })
+    ).not.toBeInTheDocument();
+  });
+});

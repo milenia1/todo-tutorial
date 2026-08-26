@@ -128,6 +128,109 @@ describe("useTodos 카테고리", () => {
   });
 });
 
+describe("useTodos 편집", () => {
+  it("editTodo로 텍스트를 수정하면 해당 항목만 갱신된다", () => {
+    const { result } = renderHook(() => useTodos());
+
+    act(() => {
+      result.current.addTodo("장보기", "high", "2026-07-01", "work");
+    });
+    const id = result.current.todos[0].id;
+
+    act(() => {
+      result.current.editTodo(id, "장보기 완료");
+    });
+
+    expect(result.current.todos).toHaveLength(1);
+    expect(result.current.todos[0]).toMatchObject({
+      id,
+      text: "장보기 완료",
+      priority: "high",
+      dueDate: "2026-07-01",
+      category: "work",
+      completed: false,
+    });
+  });
+
+  it("앞뒤 공백은 트림한 뒤 저장한다", () => {
+    const { result } = renderHook(() => useTodos());
+
+    act(() => {
+      result.current.addTodo("장보기");
+    });
+    const id = result.current.todos[0].id;
+
+    act(() => {
+      result.current.editTodo(id, "  새 텍스트  ");
+    });
+
+    expect(result.current.todos[0].text).toBe("새 텍스트");
+  });
+
+  it("빈 문자열로 편집하면 해당 항목이 삭제된다", () => {
+    const { result } = renderHook(() => useTodos());
+
+    act(() => {
+      result.current.addTodo("장보기");
+    });
+    const id = result.current.todos[0].id;
+
+    act(() => {
+      result.current.editTodo(id, "");
+    });
+
+    expect(result.current.todos).toEqual([]);
+  });
+
+  it("공백만 있는 문자열로 편집해도 삭제 처리된다", () => {
+    const { result } = renderHook(() => useTodos());
+
+    act(() => {
+      result.current.addTodo("장보기");
+    });
+    const id = result.current.todos[0].id;
+
+    act(() => {
+      result.current.editTodo(id, "   ");
+    });
+
+    expect(result.current.todos).toEqual([]);
+  });
+
+  it("빈 문자열로 편집해 삭제된 결과는 localStorage에도 반영된다", async () => {
+    const { result } = renderHook(() => useTodos());
+
+    act(() => {
+      result.current.addTodo("장보기");
+    });
+    const id = result.current.todos[0].id;
+
+    act(() => {
+      result.current.editTodo(id, "");
+    });
+
+    await waitFor(() => {
+      const stored = JSON.parse(localStorage.getItem("todos") ?? "null");
+      expect(stored).toEqual([]);
+    });
+  });
+
+  it("존재하지 않는 id로 editTodo를 호출하면 목록이 변하지 않는다", () => {
+    const { result } = renderHook(() => useTodos());
+
+    act(() => {
+      result.current.addTodo("장보기");
+    });
+
+    act(() => {
+      result.current.editTodo("존재하지-않는-id", "다른 텍스트");
+    });
+
+    expect(result.current.todos).toHaveLength(1);
+    expect(result.current.todos[0].text).toBe("장보기");
+  });
+});
+
 describe("useTodos 손상 데이터 보호", () => {
   it("파싱할 수 없는 저장값을 빈 배열로 덮어쓰지 않는다", async () => {
     localStorage.setItem("todos", "{이건 JSON이 아님");
