@@ -2,6 +2,15 @@
 
 [Claude Code Playbook](https://docs.claude-hunt.com) 강의의 실습용 저장소입니다. Next.js 와 shadcn/ui 로 시작하는 작은 Todo 앱을 단계별로 발전시키며 Claude Code 사용법을 익힙니다.
 
+## 프로젝트 소개
+
+브라우저 로컬 저장소에 할 일을 저장하는 싱글 페이지 Todo 앱입니다. 주요 기능은 다음과 같습니다.
+
+- 할 일 추가 / 수정 / 삭제 / 완료 토글
+- 상태(전체 · 진행 중 · 완료) 및 카테고리별 필터링
+- 검색어로 할 일 찾기, 생성일 등 기준으로 정렬
+- `d` 키로 다크 모드 전환
+
 ## 관련 링크
 
 - 강의 본문: https://docs.claude-hunt.com
@@ -34,6 +43,7 @@ bun run start      # 빌드 결과 실행
 bun run lint       # ESLint
 bun run typecheck  # tsc --noEmit
 bun run format     # Prettier 포맷팅
+bun run test       # Vitest 실행
 ```
 
 ## 챕터별 시작 브랜치
